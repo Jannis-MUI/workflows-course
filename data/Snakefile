@@ -1,0 +1,28 @@
+workdir: workflow.basedir
+
+URLS = {
+    "Model.csv": "https://ndownloader.figshare.com/files/51065297",
+    "CRISPRGeneEffect.csv": "https://ndownloader.figshare.com/files/51064667",
+}
+
+with open(workflow.source_path("md5sums.txt")) as f:
+    MD5 = {name: digest for digest, name in map(str.split, f)}
+
+
+rule all:
+    input:
+        list(URLS),
+
+
+rule download:
+    localrule: True
+    input:
+        "md5sums.txt",
+    output:
+        ensure("{filename}", md5 = lambda wc: MD5[wc.filename]),
+    params:
+        url = lambda wc: URLS[wc.filename],
+    wildcard_constraints:
+        filename = r".+\.csv",
+    shell:
+        "curl -fL --retry 3 -o {output} {params.url}"

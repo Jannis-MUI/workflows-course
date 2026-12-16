@@ -1,0 +1,4 @@
+executor: slurm
+jobs: 2
+default-resources:
+  slurm_partition: standard
