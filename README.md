@@ -1,7 +1,8 @@
 # Large-Scale Data Analysis and Workflows
 
 Two practical sessions cover Linux, Git, Slurm, and tmux, followed by tidy data
-preparation, parallel MCMC in R or Python, and workflows with Snakemake.
+preparation, parallel MCMC in R or Python, and workflows with Snakemake and
+Nextflow.
 
 ## Get started
 
@@ -71,3 +72,4 @@ using the cohort code passed on the command line.
 
 1. [Scripts, tidy data, and parallel MCMC](analysis/EXERCISE_1-Scripts.md)
 2. [Workflows](analysis/EXERCISE_2-Workflows.md)
+3. [Nextflow](analysis/EXERCISE_3-Nextflow.md)
