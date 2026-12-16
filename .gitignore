@@ -10,6 +10,16 @@
 /analysis/compare-*.log
 /analysis/plot-*.log
 
+# Nextflow runs
+/analysis/work/
+/analysis/.nextflow/
+/analysis/.nextflow.log*
+/analysis/results/
+/analysis/reports/
+
+# Instructor solution for Exercise 3 (not distributed)
+/analysis/solution-nextflow/
+
 # Incomplete downloads
 *.part
 *.tmp
