@@ -14,9 +14,8 @@ process DOWNLOAD{
     publishDir params.data, mode: 'copy'
 
     input:
-    val filename
-    val url
-    val md5
+    tuple val(filename), val(url)
+    path md5sums
 
     output:
     path filename
@@ -24,7 +23,7 @@ process DOWNLOAD{
     script:
     """
     curl -fL --retry 3 -o '${filename}' '${url}'
-    echo '${md5}  ${filename}' | md5sum -c -
+    grep " ${filename}\$" ${md5sums} | md5sum --check -
     """
 }
 
@@ -71,11 +70,13 @@ process PLOT_DEPENDENCY {
 }
 
 workflow {
-    filenames = channel.of('Model.csv', 'CRISPRGeneEffect.csv')
-    urls = channel.of('https://ndownloader.figshare.com/files/51065297', 'https://ndownloader.figshare.com/files/51064667')
-    md5s = channel.of('675210d17675f3517b0ce39a3c274f16', '6edf7ade09b9b34199210b559d4745d3')
+    files = channel.of(
+        tuple('Model.csv',            'https://ndownloader.figshare.com/files/51065297'),
+        tuple('CRISPRGeneEffect.csv', 'https://ndownloader.figshare.com/files/51064667'),
+    )
+    md5sums    = file(params.md5file)
 
-    DOWNLOAD(filenames, urls, md5s)
+    DOWNLOAD(files, md5sums)
 
     model       = file("${params.data}/Model.csv")
     gene_effect = file("${params.data}/CRISPRGeneEffect.csv")
