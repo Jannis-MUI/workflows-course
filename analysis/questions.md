@@ -70,3 +70,8 @@ Command exit status:
 - 'retry': run the task again, maxRetries sets how many times a task is retried (default 1)
 
 Networking helps with: Network problems and Infrastructure problems. It does not help with wrong code or inputs
+
+## 7 report
+both tasks barely need RAM so I reduced it. This requirement may change depending on the cohorts and genes. Reducing max time is pointless, since everything is freed anyway after finishing. 
+
+Compute runs start in parallell and plotting starts as soon as the corresponding computation finishes as expected.
