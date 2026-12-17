@@ -11,7 +11,8 @@ params.data   = '../data'
 params.md5file = '../data/md5sums.txt'
 
 process DOWNLOAD{
-    publishDir params.data, mode: 'copy'
+    executor 'local'
+    storeDir params.data
 
     input:
     tuple val(filename), val(url)
