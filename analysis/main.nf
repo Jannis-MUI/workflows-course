@@ -4,7 +4,8 @@
 // The template is commented out: uncomment and complete each section.
 // Use the cohort and gene arguments from Exercise 1, plus the new --data option.
 
-params.cohort = 'BRCA'
+//params.cohort = 'BRCA'
+params.cohorts = 'BRCA,LUSC'
 params.genes  = 'KRAS PIK3CA'
 params.data   = '../data'
 params.md5file = '../data/md5sums.txt'
@@ -28,6 +29,10 @@ process DOWNLOAD{
 }
 
 process COMPARE_DEPENDENCY {
+    tag "$cohort"
+
+    cpus 2
+
     publishDir 'results', mode: 'copy'
 
     input:
@@ -37,22 +42,23 @@ process COMPARE_DEPENDENCY {
     path compare_py
     
     output:
-    path "compare_dependency-${cohort}.tsv"
+    tuple val(cohort), path("compare_dependency-${cohort}.tsv")
 
     script:
     """
-    python ${compare_py} --workers 1 --cohort ${cohort} --data . ${params.genes}
-    // 3
-    //exit 1
+    python ${compare_py} --workers ${task.cpus} --cohort ${cohort} --data . ${params.genes}
+    # 3
+    #exit 1
     """
 }
 
 process PLOT_DEPENDENCY {
+    tag "$cohort"
+
     publishDir 'results', mode: 'copy'
 
     input:
-    val cohort
-    path table
+    tuple val(cohort), path(table)
     path plot_py
 
     output:
@@ -76,6 +82,14 @@ workflow {
     compare_py  = file("./compare_dependency.py")
     plot_py     = file("./plot_dependency.py")
 
-    COMPARE_DEPENDENCY(params.cohort, model, gene_effect, compare_py)
-    PLOT_DEPENDENCY(params.cohort, COMPARE_DEPENDENCY.out, plot_py)
+    //COMPARE_DEPENDENCY(params.cohort, model, gene_effect, compare_py)
+    //PLOT_DEPENDENCY(params.cohort, COMPARE_DEPENDENCY.out, plot_py)
+
+    // 4
+    // channel.of(['BRCA', 'LUSC']) treats the whole list as one value, so it emits a single item: "[BRCA, LUSC]"
+    cohorts = channel.fromList(params.cohorts.tokenize(','))
+
+    COMPARE_DEPENDENCY(cohorts, model, gene_effect, compare_py)
+    //PLOT_DEPENDENCY(COMPARE_DEPENDENCY.out[0], COMPARE_DEPENDENCY.out[1], plot_py)
+    PLOT_DEPENDENCY(COMPARE_DEPENDENCY.out, plot_py)
 }
