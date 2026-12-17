@@ -31,7 +31,7 @@ process DOWNLOAD{
 process COMPARE_DEPENDENCY {
     tag "$cohort"
 
-    cpus 2
+    //cpus 2
 
     publishDir 'results', mode: 'copy'
 
