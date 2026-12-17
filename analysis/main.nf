@@ -42,6 +42,8 @@ process COMPARE_DEPENDENCY {
     script:
     """
     python ${compare_py} --workers 1 --cohort ${cohort} --data . ${params.genes}
+    // 3
+    //exit 1
     """
 }
 
