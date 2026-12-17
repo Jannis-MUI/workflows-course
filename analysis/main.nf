@@ -45,21 +45,22 @@ process COMPARE_DEPENDENCY {
     """
 }
 
-//process PLOT_DEPENDENCY {
-    //publishDir 'results', mode: 'copy'
+process PLOT_DEPENDENCY {
+    publishDir 'results', mode: 'copy'
 
-    //input:
-    // TODO: declare the summary table and the plotting script as paths,
-    // and the cohort as a value.
+    input:
+    val cohort
+    path table
+    path plot_py
 
-    //output:
-    // TODO: name the single PDF written by the plotting script.
+    output:
+    path "plot_dependency-${cohort}.pdf"
 
-    //script:
-    // TODO: pass the cohort to the plotting script.
-    //"""
-    //"""
-//}
+    script:
+    """
+    python ${plot_py} --cohort ${cohort}
+    """
+}
 
 workflow {
     filenames = channel.of('Model.csv', 'CRISPRGeneEffect.csv')
@@ -71,10 +72,8 @@ workflow {
     model       = file("${params.data}/Model.csv")
     gene_effect = file("${params.data}/CRISPRGeneEffect.csv")
     compare_py  = file("./compare_dependency.py")
+    plot_py     = file("./plot_dependency.py")
 
     COMPARE_DEPENDENCY(params.cohort, model, gene_effect, compare_py)
-
-    // TODO: create file objects for the two CSVs and the two scripts with file().
-    // TODO: call COMPARE_DEPENDENCY, then pass its output to PLOT_DEPENDENCY.
-    // The channel that connects the two calls defines the dependency.
+    PLOT_DEPENDENCY(params.cohort, COMPARE_DEPENDENCY.out, plot_py)
 }
